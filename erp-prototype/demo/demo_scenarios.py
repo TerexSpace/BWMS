@@ -63,6 +63,8 @@ def run_scenario(scenario_name, df, num_iterations=1000):
 
         # Simulate blockchain latency in seconds
         start_time = time.time()
+        # For demo purposes, continue using the original predict_weight function
+        # but in a real implementation, uncertainty-aware predictions would be used
         predicted_weight = predict_weight(features)
         end_time = time.time()
 

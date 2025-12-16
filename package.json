@@ -6,7 +6,7 @@
   "scripts": {
     "start": "cd erp-prototype/backend && node app.js",
     "dev": "cd erp-prototype/backend && nodemon app.js",
-    "test": "cd erp-prototype && jest",
+    "test": "cd erp-prototype/tests && jest",
     "fabric-stub": "cd erp-prototype/backend && node fabric-stub.js",
     "setup": "cd erp-prototype && pip install -r ../requirements.txt && npm install",
     "train-model": "cd erp-prototype && python optimization/train.py",
@@ -15,7 +15,9 @@
   "dependencies": {
     "express": "^4.18.2",
     "cors": "^2.8.5",
-    "log4js": "^6.9.1"
+    "log4js": "^6.9.1",
+    "fabric-ca-client": "^2.2.18",
+    "fabric-network": "^2.2.18"
   },
   "devDependencies": {
     "nodemon": "^3.0.1",

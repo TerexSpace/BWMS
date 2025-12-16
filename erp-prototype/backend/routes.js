@@ -49,8 +49,10 @@ router.post('/items', checkServices, async (req, res) => {
 
         // Use ML service to predict weight if not provided
         let predictedWeight = weight;
+        let predictionResult = null;
         if (!weight) {
-            predictedWeight = mlService.predictWeight([length, width, height, 0.85]); // Default density factor
+            predictionResult = await mlService.predictWeight([length, width, height, 0.85]); // Default density factor
+            predictedWeight = predictionResult.prediction;
         }
 
         // Record measurement on blockchain
@@ -58,14 +60,26 @@ router.post('/items', checkServices, async (req, res) => {
 
         logger.info(`Item recorded: ${id}`, { length, width, height, predictedWeight, organizationId });
 
-        res.json({
+        const response = {
             success: true,
             itemId: id,
             predictedWeight: predictedWeight,
             organizationId: organizationId,
             blockchainResult: result,
             timestamp: new Date().toISOString()
-        });
+        };
+
+        // Include ML prediction details if prediction was made
+        if (predictionResult) {
+            response.mlPrediction = {
+                prediction: predictionResult.prediction,
+                uncertainty: predictionResult.uncertainty,
+                lowerBound: predictionResult.lower_bound,
+                upperBound: predictionResult.upper_bound
+            };
+        }
+
+        res.json(response);
 
     } catch (error) {
         logger.error('Error recording item:', error);
@@ -166,7 +180,8 @@ router.post('/optimize', checkServices, async (req, res) => {
             const { length, width, height, densityFactor = 0.85 } = item;
 
             // Get ML prediction for optimal weight
-            const predictedWeight = mlService.predictWeight([length, width, height, densityFactor]);
+            const predictionResult = await mlService.predictWeight([length, width, height, densityFactor]);
+            const predictedWeight = predictionResult.prediction;
 
             optimizationResults.push({
                 itemId: item.id || `item_${optimizationResults.length + 1}`,
@@ -174,6 +189,12 @@ router.post('/optimize', checkServices, async (req, res) => {
                 predictedWeight: predictedWeight,
                 dimensions: { length, width, height },
                 densityFactor: densityFactor,
+                mlPrediction: {
+                    prediction: predictionResult.prediction,
+                    uncertainty: predictionResult.uncertainty,
+                    lowerBound: predictionResult.lower_bound,
+                    upperBound: predictionResult.upper_bound
+                },
                 confidence: 0.92 + Math.random() * 0.06 // Mock confidence score
             });
         }

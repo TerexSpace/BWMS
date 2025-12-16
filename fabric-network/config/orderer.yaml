@@ -1,0 +1,58 @@
+General:
+  ListenAddress: 0.0.0.0
+  ListenPort: 7050
+  TLS:
+    Enabled: true
+    PrivateKey: /var/hyperledger/orderer/tls/server.key
+    Certificate: /var/hyperledger/orderer/tls/server.crt
+    RootCAs: [/var/hyperledger/orderer/tls/ca.crt]
+    ClientAuthRequired: false
+    ClientRootCAs: []
+  Keepalive:
+    ServerMinInterval: 60s
+    ServerInterval: 7200s
+    ServerTimeout: 20s
+  LogLevel: info
+  LogFormat: '%{color}%{time:2006-01-02 15:04:05.000 MST} [%{module}] %{shortfunc} -> %{level:.4s} %{id:03x}%{color:reset} %{message}'
+  GenesisMethod: file
+  GenesisFile: /var/hyperledger/orderer/genesis.block
+  LocalMSPDir: /var/hyperledger/orderer/msp
+  LocalMSPID: OrdererMSP
+
+FileLedger:
+  Location: /var/hyperledger/production/orderer
+
+Kafka:
+  Verbose: false
+
+Debug:
+  BroadcastTraceDir: ""
+  DeliverTraceDir: ""
+
+Operations:
+    ListenAddress: 0.0.0.0:8443
+    TLS:
+        Enabled: false
+        Certificate:
+        PrivateKey:
+        ClientAuthRequired: false
+        ClientRootCAs: []
+ChannelParticipation:
+  Enabled: true
+  MaxRequestBodySize: 100 MB
+
+Admin:
+  ListenAddress: 0.0.0.0:9070
+  TLS:
+    Enabled: false
+    Certificate:
+    PrivateKey:
+    ClientAuthRequired: false
+    ClientRootCAs: []
+  
+  BootstrapMethod: file
+  BootstrapFile: /var/hyperledger/orderer/genesis.block
+  
+Consensus:
+  WALDir: /var/hyperledger/production/orderer/etcdraft/wal
+  SnapDir: /var/hyperledger/production/orderer/etcdraft/snapshot
